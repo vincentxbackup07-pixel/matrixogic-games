@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>THE MATRIX: PANTITA'S LEGACY</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body onclick="initAudio()">
+    
+    <div id="feedback-overlay"></div>
+
+    <div class="hacker-bg">
+        <div class="grid-overlay"></div>
+        <div class="scanlines"></div>
+        <div id="matrix-rain" class="matrix-rain"></div>
+    </div>
+
+    <!-- MAIN MENU -->
+    <div id="menu-ui" class="ui-layer">
+        <div class="menu-container">
+            <h1 class="title-main">THE MATRIX</h1>
+            <p class="title-sub">PANTITA'S LEGACY</p>
+            <div class="menu-buttons">
+                <button class="menu-btn" onclick="startStory()">INITIALIZE NEURAL LINK</button>
+                <button class="menu-btn" onclick="toggleTrivia(true)">เกร็ดความรู้</button>
+                <button class="menu-btn" onclick="toggleCredits(true)">SYSTEM CREDITS</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TRIVIA UI -->
+    <div id="trivia-ui" class="ui-layer hidden">
+        <div class="trivia-container" onclick="toggleTrivia(false)">
+            <div class="trivia-content">
+                <h2 class="trivia-header">เกร็ดความรู้: ตรรกศาสตร์และ MATRIX</h2>
+                
+                <div class="trivia-section">
+                    <h3>ตัวดำเนินการทางตรรกะ (Logic Operators)</h3>
+                    <div class="operator-grid">
+                        <div class="op-card">
+                            <div class="op-symbol">∧</div>
+                            <div class="op-name">AND (และ)</div>
+                            <div class="op-desc">เป็นจริงเมื่อ<strong>ทั้งสองข้าง</strong>เป็นจริง</div>
+                            <div class="op-example">T ∧ T = T | T ∧ F = F</div>
+                        </div>
+                        <div class="op-card">
+                            <div class="op-symbol">∨</div>
+                            <div class="op-name">OR (หรือ)</div>
+                            <div class="op-desc">เป็นจริงเมื่อ<strong>อย่างน้อยหนึ่งข้าง</strong>เป็นจริง</div>
+                            <div class="op-example">T ∨ F = T | F ∨ F = F</div>
+                        </div>
+                        <div class="op-card">
+                            <div class="op-symbol">¬</div>
+                            <div class="op-name">NOT (ไม่)</div>
+                            <div class="op-desc">กลับค่าความจริง</div>
+                            <div class="op-example">¬T = F | ¬F = T</div>
+                        </div>
+                        <div class="op-card">
+                            <div class="op-symbol">→</div>
+                            <div class="op-name">IMPLIES (ถ้า...)</div>
+                            <div class="op-desc">เท็จเมื่อเงื่อนไขเป็นจริงแล้วผลเป็นเท็จ</div>
+                            <div class="op-example">T → F = F | F → T = T</div>
+                        </div>
+                        <div class="op-card">
+                            <div class="op-symbol">↔</div>
+                            <div class="op-name">IFF (เท่ากับ)</div>
+                            <div class="op-desc">เป็นจริงเมื่อ<strong>ค่าเท่ากัน</strong></div>
+                            <div class="op-example">T ↔ T = T | T ↔ F = F</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="trivia-section">
+                    <h3>เรื่องราวของ PANTITA</h3>
+                    <p>ปัณฑิตา (Pantita) คือบุคคลผู้ทรงปัญญาและเชี่ยวชาญด้านตรรกศาสตร์ เธอถูกเลือกให้เป็น "The One" ในโลก Matrix เพราะความสามารถในการคิดวิเคราะห์และแก้ปัญหาทางตรรกะของเธอนั้นเหนือกว่ามนุษย์ทั่วไป</p>
+                    <p>ในเกมนี้ คุณจะต้องเผชิญกับโจทย์ตรรกะ 20 ข้อ ภายในเวลา 10 วินาทีต่อข้อ หากคุณตอบผิด 3 ครั้ง จิตใจของคุณจะถูกควบคุมโดยระบบ!</p>
+                </div>
+
+                <div class="trivia-section">
+                    <h3>เคล็ดลับ</h3>
+                    <p>ยิ่งคุณฝึกตรรกะมาก โอกาสชนะก็ยิ่งสูงขึ้น! จงจำไว้ว่า:</p>
+                    <ul class="tip-list">
+                        <li>AND (∧) = ต้องจริงทั้งคู่</li>
+                        <li>OR (∨) = จริงอย่างน้อยหนึ่งข้าง</li>
+                        <li>NOT (¬) = กลับค่า</li>
+                        <li>IMPLIES (→) = ถ้าเงื่อนไขจริง ผลต้องจริง (เว้นแต่ T→F เท่านั้น)</li>
+                        <li>IFF (↔) = ค่าต้องเหมือนกัน</li>
+                    </ul>
+                </div>
+
+                <p class="back-hint">TAP TO RETURN TO MAIN MENU</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- CREDITS UI (CINEMATIC) -->
+    <div id="credits-ui" class="ui-layer hidden">
+        <div class="credits-container" onclick="toggleCredits(false)">
+            <div class="credits-scroll">
+                <h2 class="credits-header">DEVELOPMENT TEAM</h2>
+                <div class="credit-list">
+                    <p><span>PRODUCER / LEAD DEVELOPER</span><br>ตีรายุ ม.4/3 เลขที่ 4</p>
+                    <p><span>ART DIRECTOR / UI DESIGNER</span><br>ธนาคาร พุทธสุภะ ม.4/3 เลขที่ 3</p>
+                    <p><span>CHIEF STORYTELLER</span><br>ฒาลพล เลิศชัยไพศาล ม.4/3 เลขที่ 2</p>
+                    <p><span>SYSTEM QA / BETA TESTER</span><br>วิญญพัชร์ นาใจ ม.4/3 เลขที่ 25</p>
+                    <p><span>LOGIC ARCHITECT</span><br>อรนิชา มังคลา ม.4/3 เลขที่ 15</p>
+                    <p><span>CHARACTER ARTIST</span><br>ยศระวี แสนกอง ม.4/3 เลขที่ 14</p>
+                    <p><span>ASSISTANT ARTIST</span><br>พรไพลิน พลขันธ์ ม.4/3 เลขที่ 30</p>
+                    <br><br>
+                    <p>THANK YOU FOR PLAYING</p>
+                    <p class="matrix-text">YOU ARE THE ONE</p>
+                </div>
+                <p class="back-hint">TAP TO RETURN TO MAIN MENU</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- STAGE -->
+    <div id="game-stage" class="hidden">
+        <div class="char-zone left">
+            <img id="char-hero" src="https://i.postimg.cc/V6jgSn8M/ไม_ม_ช_อ_312_20260215230113.png" class="actor">
+        </div>
+        <div class="char-zone right">
+            <div id="pill-container" class="pill-wrapper hidden">
+                <div class="pill blue" onclick="choosePill('blue')"></div>
+                <div class="pill red" onclick="choosePill('red')"></div>
+            </div>
+            <img id="char-npc" src="https://i.postimg.cc/vTbz5TYj/ไม_ม_ช_อ_312_20260215230055.png" class="actor hidden">
+        </div>
+    </div>
+
+    <!-- STORY UI -->
+    <div id="story-ui" class="ui-layer hidden">
+        <div class="dialogue-panel">
+            <div class="name-badge"><span id="speaker-name">SYSTEM</span></div>
+            <div class="text-content">
+                <p id="dialogue-text"></p>
+                <div id="choices-box" class="choices-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME UI -->
+    <div id="game-ui" class="ui-layer hidden">
+        <div class="hud-bar">
+            <div id="hp-container"></div>
+            <div class="score-text">DECODED: <span id="score">0</span>/20</div>
+            <div class="timer-text">TIME: <span id="timer">10s</span></div>
+        </div>
+        <div class="game-panel">
+            <div class="logic-problem">
+                <span id="p-val">T</span> 
+                <span id="op-val" class="operator">∧</span> 
+                <span id="q-val">F</span>
+            </div>
+            <div class="answer-buttons">
+                <button class="btn-ans" onclick="checkAnswer(true)">TRUE (จริง)</button>
+                <button class="btn-ans" onclick="checkAnswer(false)">FALSE (เท็จ)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BLUE PILL ENDING UI -->
+    <div id="blue-pill-ui" class="ui-layer hidden">
+        <div class="blue-pill-container center-text">
+            <h1 class="fade-in">IGNORANCE IS BLISS</h1>
+            <p class="fade-in" style="animation-delay: 1s;">คุณเลือกที่จะหลับใหลในโลกที่แสนธรรมดา...</p>
+            <p class="fade-in" style="animation-delay: 2s;">ความจริงของตรรกะจะถูกลบเลือนไปตลอดกาล</p>
+            <button class="menu-btn fade-in" style="margin-top:40px; animation-delay: 3s;" onclick="location.reload()">REBOOT SYSTEM</button>
+        </div>
+    </div>
+
+    <!-- END UI -->
+    <div id="end-ui" class="ui-layer hidden">
+        <div class="dialogue-panel center-text">
+            <h1 id="end-title"></h1>
+            <p id="end-desc"></p>
+            <button class="choice-btn" onclick="location.reload()">RESTART SYSTEM</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

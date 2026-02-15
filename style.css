@@ -1,0 +1,172 @@
+:root {
+    --matrix-green: #00ff41;
+    --matrix-dark: #0d0208;
+    --matrix-glow: rgba(0, 255, 65, 0.4);
+    --font-main: 'VT323', monospace;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #000; font-family: var(--font-main); color: white; }
+
+/* --- BACKGROUND --- */
+.hacker-bg { position: fixed; inset: 0; z-index: 1; background: black; }
+.grid-overlay {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(0, 255, 65, 0.05) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(0, 255, 65, 0.05) 1px, transparent 1px);
+    background-size: 40px 40px; animation: gridMove 20s linear infinite;
+}
+@keyframes gridMove { from { background-position: 0 0; } to { background-position: 40px 40px; } }
+.scanlines { position: absolute; inset: 0; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%); background-size: 100% 4px; pointer-events: none; z-index: 1000; }
+.matrix-rain { position: absolute; inset: 0; overflow: hidden; z-index: 1; opacity: 0.15; }
+
+/* --- UI LAYERS --- */
+.ui-layer { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; pointer-events: none; }
+.ui-layer > * { pointer-events: auto; }
+
+/* --- ANIMATIONS --- */
+.fade-in { animation: fadeIn 1s ease-out forwards; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.float-anim { animation: float 3s ease-in-out infinite; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+/* --- MENU --- */
+.menu-container { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; background: rgba(0,0,0,0.85); }
+.title-main { font-size: 4.5rem; color: var(--matrix-green); margin: 0; text-shadow: 0 0 20px var(--matrix-green); animation: titleGlow 2s ease-in-out infinite alternate; }
+@keyframes titleGlow { from { text-shadow: 0 0 10px var(--matrix-green); } to { text-shadow: 0 0 30px var(--matrix-green), 0 0 40px var(--matrix-green); } }
+.title-sub { font-size: 1.3rem; margin-bottom: 40px; opacity: 0.7; letter-spacing: 3px; }
+.menu-buttons { display: flex; flex-direction: column; gap: 15px; width: 300px; }
+.menu-btn { 
+    background: rgba(0, 20, 0, 0.5); border: 2px solid var(--matrix-green); color: var(--matrix-green); 
+    padding: 15px; font-family: var(--font-main); font-size: 1.6rem; cursor: pointer; transition: 0.3s;
+    box-shadow: 0 0 5px var(--matrix-green);
+}
+.menu-btn:hover { background: var(--matrix-green); color: black; box-shadow: 0 0 20px var(--matrix-green); transform: scale(1.05); }
+
+/* --- STAGE --- */
+#game-stage { position: fixed; top: 0; left: 0; width: 100%; height: 65vh; display: flex; justify-content: center; align-items: flex-end; z-index: 5; }
+.char-zone { width: 50%; height: 100%; display: flex; align-items: flex-end; justify-content: center; position: relative; transition: width 0.5s ease; }
+.actor { max-height: 90%; max-width: 100%; object-fit: contain; filter: drop-shadow(0 0 15px var(--matrix-glow)); transition: all 0.5s; }
+#game-stage.in-game .left { width: 100%; }
+#game-stage.in-game .right { display: none; }
+#game-stage.in-game .actor { max-height: 75%; margin-bottom: 2vh; }
+
+/* --- PILLS --- */
+.pill-wrapper { position: absolute; bottom: 24%; width: 100%; display: flex; justify-content: center; gap: 70px; z-index: 30; }
+.pill { width: 48px; height: 24px; border-radius: 15px; cursor: pointer; border: 1px solid rgba(255,255,255,0.5); box-shadow: 0 0 20px currentColor; transition: transform 0.2s; }
+.pill:hover { transform: scale(1.2); }
+.blue { background: #0088ff; color: #0088ff; }
+.red { background: #ff0000; color: #ff0000; }
+
+/* --- DIALOGUE --- */
+.dialogue-panel { 
+    background: rgba(0, 15, 0, 0.98); border-top: 3px solid var(--matrix-green); 
+    height: 35vh; padding: 25px 35px; position: relative; margin-top: auto;
+    box-shadow: 0 -10px 30px rgba(0, 255, 65, 0.1);
+}
+.name-badge { position: absolute; top: -20px; left: 35px; }
+.name-badge span { background: var(--matrix-green); color: black; padding: 4px 20px; font-weight: bold; font-size: 1.4rem; border: 2px solid black; }
+.text-content p { font-size: 1.4rem; line-height: 1.5; margin: 0 0 20px 0; color: #fff; text-shadow: 0 0 5px rgba(0,255,65,0.2); }
+.choices-list { display: flex; flex-direction: column; gap: 10px; }
+.choice-btn { 
+    background: rgba(0, 255, 65, 0.05); border: 1px solid rgba(0, 255, 65, 0.3); color: var(--matrix-green); 
+    padding: 10px 20px; font-family: var(--font-main); font-size: 1.3rem; text-align: left; cursor: pointer; transition: 0.2s;
+}
+.choice-btn:hover { background: var(--matrix-green); color: black; padding-left: 30px; }
+
+/* --- GAME HUD --- */
+.hud-bar { 
+    background: rgba(0,0,0,0.95); border-bottom: 2px solid var(--matrix-green); 
+    padding: 12px 25px; display: flex; justify-content: space-between; align-items: center; 
+    font-size: 1.5rem; pointer-events: auto; z-index: 50;
+}
+.heart { width: 28px; margin-right: 6px; transition: all 0.3s; }
+.heart.lost { filter: grayscale(1) opacity(0.2); transform: scale(0.8); }
+
+/* --- GAME PANEL --- */
+.game-panel { 
+    background: rgba(0, 15, 0, 0.98); border-top: 3px solid var(--matrix-green); 
+    height: 35vh; padding: 25px; display: flex; flex-direction: column; justify-content: space-around; margin-top: auto;
+}
+.logic-problem { font-size: 4rem; text-align: center; display: flex; justify-content: center; align-items: center; }
+.operator { color: #ff0055; margin: 0 25px; font-size: 4.5rem; text-shadow: 0 0 15px rgba(255,0,85,0.5); }
+.answer-buttons { display: flex; gap: 25px; }
+.btn-ans { 
+    flex: 1; padding: 18px; font-family: var(--font-main); font-size: 1.8rem; 
+    background: rgba(0, 255, 65, 0.05); border: 2px solid var(--matrix-green); color: var(--matrix-green); 
+    cursor: pointer; transition: 0.2s;
+}
+.btn-ans:hover { background: var(--matrix-green); color: black; transform: translateY(-3px); }
+
+/* --- TRIVIA UI --- */
+#trivia-ui { background: rgba(0,0,0,0.98); z-index: 100; overflow-y: auto; }
+.trivia-container { position: relative; width: 100%; min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 40px 20px; }
+.trivia-content { max-width: 900px; width: 100%; }
+.trivia-header { font-size: 2.2rem; color: var(--matrix-green); margin-bottom: 40px; text-align: center; text-shadow: 0 0 15px var(--matrix-green); letter-spacing: 3px; }
+.trivia-section { margin-bottom: 40px; background: rgba(0, 255, 65, 0.03); border: 1px solid rgba(0, 255, 65, 0.2); padding: 25px; border-radius: 5px; }
+.trivia-section h3 { color: var(--matrix-green); font-size: 1.8rem; margin-top: 0; margin-bottom: 20px; text-shadow: 0 0 8px var(--matrix-green); }
+.trivia-section p { font-size: 1.3rem; line-height: 1.7; color: #ddd; margin: 15px 0; }
+.operator-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 20px; }
+.op-card { background: rgba(0, 20, 0, 0.5); border: 2px solid rgba(0, 255, 65, 0.3); padding: 15px; text-align: center; transition: 0.3s; }
+.op-card:hover { border-color: var(--matrix-green); box-shadow: 0 0 15px rgba(0, 255, 65, 0.3); transform: translateY(-3px); }
+.op-symbol { font-size: 3rem; color: #ff0055; margin-bottom: 10px; text-shadow: 0 0 10px rgba(255, 0, 85, 0.5); }
+.op-name { font-size: 1.2rem; color: var(--matrix-green); font-weight: bold; margin-bottom: 8px; }
+.op-desc { font-size: 1rem; color: #aaa; margin-bottom: 10px; line-height: 1.4; }
+.op-example { font-size: 0.9rem; color: #888; font-family: monospace; }
+.tip-list { font-size: 1.2rem; color: #ccc; line-height: 2; padding-left: 25px; }
+.tip-list li { margin: 8px 0; }
+
+/* --- CREDITS (CINEMATIC MOVIE STYLE) --- */
+#credits-ui { background: rgba(0,0,0,0.98); z-index: 100; overflow: hidden; }
+.credits-container { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; }
+.credits-scroll {
+    position: absolute; top: 100%; width: 100%; text-align: center;
+    animation: scrollCredits 30s linear forwards;
+}
+@keyframes scrollCredits {
+    from { top: 100%; }
+    to { top: -150%; }
+}
+.credits-header { font-size: 2rem; color: var(--matrix-green); margin-bottom: 60px; text-shadow: 0 0 10px var(--matrix-green); letter-spacing: 5px; }
+.credit-list p { font-size: 1rem; margin: 25px 0; color: #fff; letter-spacing: 1px; opacity: 0.8; line-height: 1.6; }
+.credit-list span { color: var(--matrix-green); font-weight: bold; font-size: 0.8rem; display: block; margin-bottom: 5px; opacity: 0.6; }
+.matrix-text { color: var(--matrix-green) !important; font-size: 1.5rem !important; margin-top: 40px !important; text-shadow: 0 0 10px var(--matrix-green); }
+.back-hint { margin-top: 100px; color: #444; font-size: 0.9rem; font-style: italic; }
+
+/* --- BLUE PILL ENDING --- */
+#blue-pill-ui { background: rgba(0, 0, 15, 0.95); z-index: 100; backdrop-filter: blur(10px); }
+.blue-pill-container { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; }
+.blue-pill-container h1 { color: #0088ff; font-size: 3rem; text-shadow: 0 0 20px #0088ff; margin-bottom: 20px; }
+.blue-pill-container p { font-size: 1.5rem; color: #88ccee; margin: 10px 0; }
+
+/* --- UTILS --- */
+.hidden { display: none !important; }
+#feedback-overlay { position: fixed; inset: 0; z-index: 100; pointer-events: none; opacity: 0; transition: 0.2s; }
+.center-text { text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+.shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+@keyframes shake {
+    10%, 90% { transform: translate3d(-1px, 0, 0); }
+    20%, 80% { transform: translate3d(2px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+    40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+
+.dissolve { animation: dissolve 2s ease-out forwards; }
+@keyframes dissolve {
+    0% { opacity: 1; filter: blur(0px) brightness(1); }
+    30% { opacity: 0.8; filter: blur(2px) brightness(1.5); }
+    60% { opacity: 0.4; filter: blur(8px) brightness(2); transform: scale(1.1); }
+    100% { opacity: 0; filter: blur(20px) brightness(3); transform: scale(1.3); }
+}
+
+@media (max-width: 600px) {
+    .title-main { font-size: 3.2rem; }
+    .hud-bar { font-size: 1.1rem; padding: 10px; }
+    .dialogue-panel, .game-panel { height: 42vh; padding: 20px; }
+    .text-content p { font-size: 1.2rem; }
+    .logic-problem { font-size: 3rem; }
+    .operator { font-size: 3.5rem; margin: 0 15px; }
+    .credit-list p { font-size: 0.9rem; }
+}
